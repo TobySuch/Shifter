@@ -29,13 +29,13 @@
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
     "jszip": "^3.10.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "alpinejs": "^3.17.5",
     "client-zip": "^2.5.1",
-    "filepond": "^4.32.14",
+    "filepond": "^5.0.2",
     "filepond-plugin-file-validate-size": "^2.2.8",
     "flowbite": "^4.0.2",
     "qrcode": "^1.5.4",
