@@ -211,7 +211,7 @@ describe("UploadPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Upload timed out");
   });
 
-  it("shows add-file validation errors and blocks upload", () => {
+  it("blocks upload for invalid files without a separate alert", () => {
     const { pond } = renderUploadPage();
 
     act(() =>
@@ -221,7 +221,8 @@ describe("UploadPage", () => {
       ),
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("big.bin is too large");
+    // FilePond itself shows the message next to the file.
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(uploadButton()).toBeDisabled();
 
     act(() => pond.simulateRemoveAll());

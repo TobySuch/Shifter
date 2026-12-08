@@ -66,9 +66,9 @@ export default function UploadPage({
     pond.onChange(({ files, errors }) => {
       setFileCount(files.length);
       setHasValidationError(errors.length > 0);
-      if (errors.length > 0) {
-        setAlert({ kind: "error", messages: errors, source: "file" });
-      } else {
+      // FilePond shows each invalid file's message itself, so there is no
+      // separate alert; it only blocks the upload.
+      if (errors.length === 0) {
         clearErrorFrom(null);
       }
     });
