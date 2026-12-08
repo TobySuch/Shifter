@@ -160,3 +160,30 @@ class FileDetailsViewTest(TestCase):
         self.assertContains(response, "Calculating hash")
         self.assertContains(response, 'role="status"')
         self.assertNotContains(response, "Show Checksum")
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class FileDetailsQuoteEscapingTest(TestCase):
+    def tearDown(self):
+        rmtree(settings.MEDIA_ROOT, ignore_errors=True)
+
+    def test_apostrophe_in_filename_does_not_break_alpine_expression(self):
+        user = get_user_model().objects.create_user(
+            TEST_USER_EMAIL, TEST_USER_PASSWORD
+        )
+        client = Client()
+        client.login(email=TEST_USER_EMAIL, password=TEST_USER_PASSWORD)
+        name = "Owner's Manual.pdf"
+        file_upload = FileUpload.objects.create(
+            owner=user,
+            file_content=SimpleUploadedFile(name, TEST_FILE_CONTENT),
+            upload_datetime=timezone.now(),
+            expiry_datetime=timezone.now() + datetime.timedelta(weeks=1),
+            filename=name,
+        )
+        response = client.get(
+            reverse("shifter_files:file-details", args=[file_upload.file_hex])
+        )
+        self.assertContains(response, "Owner\\u0027s Manual.pdf")
+        self.assertNotContains(response, "&#x27;Owner&#x27;s")
+        self.assertNotContains(response, "Owner&#x27;s Manual.pdf')")
