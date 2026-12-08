@@ -32,6 +32,13 @@ export function errorSource(errors) {
   return "server";
 }
 
+// FilePond 5 stores maxSize as an attribute and reads a bare number string
+// as an invalid size (the limit is silently ignored), so pass a KiB value,
+// which is read with a 1024 base like the server's limit.
+export function toMaxSizeValue(bytes) {
+  return `${bytes / 1024} KiB`;
+}
+
 // A FilePond v5 entry is invalid when one of its extensions (e.g. the file
 // size validator) reports an error status.
 function entryError(entry) {

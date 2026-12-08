@@ -2,7 +2,7 @@ import { defineFilePond } from "filepond";
 import { FileSizeValidator } from "filepond/extensions";
 import { locale } from "filepond/locales/en-gb.js";
 
-import { summarizeEntries } from "./upload-logic.js";
+import { summarizeEntries, toMaxSizeValue } from "./upload-logic.js";
 
 let defined = false;
 
@@ -29,7 +29,7 @@ export function createFilePond({ name, maxFileSize }) {
   element.appendChild(input);
   element.multiple = true;
   element.noAttribution = true;
-  element.maxSize = maxFileSize;
+  element.maxSize = toMaxSizeValue(maxFileSize);
 
   let summary = { files: [], errors: [] };
   const listeners = [];

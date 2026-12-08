@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   summarizeEntries,
+  toMaxSizeValue,
   errorSource,
   expiryToIso,
   formatBytes,
@@ -118,5 +119,18 @@ describe("formatBytes", () => {
     [5 * 1024 * 1024 * 1024, "5.0 GB"],
   ])("%d -> %s", (input, expected) => {
     expect(formatBytes(input)).toBe(expected);
+  });
+});
+
+describe("toMaxSizeValue", () => {
+  // FilePond 5 stores maxSize as an attribute and reads a bare number
+  // string as an invalid size, silently disabling the limit. A KiB value
+  // is read with a 1024 base, matching the server's limit.
+  it.each([
+    [5 * 1024 * 1024, "5120 KiB"],
+    [5 * 1024 ** 3, "5242880 KiB"],
+    [1536, "1.5 KiB"],
+  ])("%d bytes -> %s", (bytes, expected) => {
+    expect(toMaxSizeValue(bytes)).toBe(expected);
   });
 });

@@ -30,8 +30,18 @@
   @apply rounded-xs text-center font-semibold bg-primary text-white p-4 mb-4;
 }
 
+/* FilePond 5 is themed through CSS variables on the element. The frame
+   matches input-primary (sky panel, 2px border, rounded-lg). */
 file-pond {
   display: block;
+  min-height: 14rem;
+  /* Tailwind's preflight resets the host's own :host padding to 0. */
+  padding: var(--default-padding);
+  --default-padding: 0.75rem;
+  --default-border-radius: 0.5rem;
+  --default-border: 2px solid var(--color-sky-200);
+  --background-color: var(--color-sky-100);
+  --default-accent-color: var(--color-primary);
 }
 
 h1.title {
