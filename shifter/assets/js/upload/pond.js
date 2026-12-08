@@ -38,6 +38,12 @@ function ensureDefined() {
       locale: {
         ...locale,
         descriptionBrowseDrop: "Drag & Drop your files or [Browse]",
+        // The size limit uses a 1024 base (KiB, MiB, ...); show it as KB,
+        // MB, ... like the rest of the site.
+        unitKiB: "KB",
+        unitMiB: "MB",
+        unitGiB: "GB",
+        unitTiB: "TB",
       },
       extensions: [FileSizeValidator] });
     defined = true;
