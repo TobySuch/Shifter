@@ -6,10 +6,40 @@ import { summarizeEntries, toMaxSizeValue } from "./upload-logic.js";
 
 let defined = false;
 
+// The file rows take their colours from variables FilePond declares inside
+// its shadow DOM, which page CSS cannot override, so add a sheet to the
+// shadow root: primary-blue rows, white text, round dark remove buttons.
+const entryTheme = new CSSStyleSheet();
+entryTheme.replaceSync(`
+  file-pond-entry-list {
+    --entry-color: #fff;
+    --entry-background-color: var(--color-primary, #114c92);
+    --entry-border-radius: 0.5rem;
+    --entry-border: none;
+  }
+  file-pond-entry-list::part(entry-button),
+  file-pond-entry-list::part(entry-button-pile) {
+    --btn-border-radius: 50%;
+    --btn-background-color: rgb(0 0 0 / 0.6);
+  }
+`);
+
+function applyEntryTheme(element) {
+  const root = element.shadowRoot;
+  if (root && !root.adoptedStyleSheets.includes(entryTheme)) {
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, entryTheme];
+  }
+}
+
 function ensureDefined() {
   if (!defined) {
     // The size validator is not part of FilePond's default extension set.
-    defineFilePond({ locale, extensions: [FileSizeValidator] });
+    defineFilePond({
+      locale: {
+        ...locale,
+        descriptionBrowseDrop: "Drag & Drop your files or [Browse]",
+      },
+      extensions: [FileSizeValidator] });
     defined = true;
   }
 }
@@ -48,6 +78,7 @@ export function createFilePond({ name, maxFileSize }) {
     stopUpdates = element.on("updateEntry", refresh);
   };
   element.addEventListener("connected", subscribeToUpdates);
+  element.addEventListener("connected", () => applyEntryTheme(element));
 
   return {
     element,
