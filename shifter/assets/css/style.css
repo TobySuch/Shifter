@@ -30,22 +30,8 @@
   @apply rounded-xs text-center font-semibold bg-primary text-white p-4 mb-4;
 }
 
-[data-filepond-item-state*="error"] .filepond--item-panel,
-[data-filepond-item-state*="invalid"] .filepond--item-panel {
-  @apply bg-red-500;
-}
-
-.filepond--panel-root {
-  /* Should match input-primary */
-  @apply rounded-lg p-2 border-2 bg-sky-100 border-sky-200 focus:outline-hidden focus:border-primary focus:ring-0 focus:rounded-lg;
-}
-
-.filepond--root {
-  @apply h-56;
-}
-
-.filepond--item-panel {
-  @apply bg-primary;
+file-pond {
+  display: block;
 }
 
 h1.title {

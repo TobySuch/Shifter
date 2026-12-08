@@ -130,7 +130,7 @@ All the source code is contained within the `shifter/` directory. The project is
 
 - **Alpine.js 3.15** - Lightweight reactive framework for UI interactions
   - Custom Alpine components: `clipboardNotification`, `localizedTime`, `localizedDateTimeInput`
-- **FilePond 4.32** - Drag-and-drop file uploads with size validation
+- **FilePond 5** - Drag-and-drop file picker (`<file-pond>` custom element, wrapped in `assets/js/upload/pond.js`) with the built-in `FileSizeValidator` extension
 - **client-zip** - Streaming client-side zip of multiple files
 - **Tailwind CSS 4.1** + **Flowbite 4.0** - Styling and components
 - **django-vite** - Template tags for HMR and asset loading: `{% vite_asset %}`, `{% vite_hmr_client %}`

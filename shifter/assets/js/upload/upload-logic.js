@@ -32,12 +32,39 @@ export function errorSource(errors) {
   return "server";
 }
 
-// FilePond reports add-file errors as a string or as {main, sub}.
-export function describeAddFileError(error) {
-  if (typeof error === "string") {
-    return error;
+// A FilePond v5 entry is invalid when one of its extensions (e.g. the file
+// size validator) reports an error status.
+function entryError(entry) {
+  return Object.values(entry.extensionState ?? {})
+    .map((state) => state?.status)
+    .find((status) => status?.type === "error");
+}
+
+function describeEntryError(entry, status, maxFileSize) {
+  const name = entry.name || entry.file?.name || "File";
+  if (status.subcode === "VALIDATION_FILE_SIZE_OVERFLOW") {
+    return `${name} is too large. Maximum file size is ${formatBytes(maxFileSize)}.`;
   }
-  return error?.main || error?.message || "File could not be added.";
+  return `${name} could not be added.`;
+}
+
+// Reduces the picker's entries to what the page needs: the files to upload
+// and a message for every entry that failed validation.
+export function summarizeEntries(entries, maxFileSize) {
+  const files = [];
+  const errors = [];
+  for (const entry of entries) {
+    if (!entry.file) {
+      continue;
+    }
+    const status = entryError(entry);
+    if (status) {
+      errors.push(describeEntryError(entry, status, maxFileSize));
+    } else {
+      files.push({ filename: entry.file.name, file: entry.file });
+    }
+  }
+  return { files, errors };
 }
 
 export function formatBytes(bytes) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  describeAddFileError,
+  summarizeEntries,
   errorSource,
   expiryToIso,
   formatBytes,
@@ -50,14 +50,63 @@ describe("errorSource", () => {
   });
 });
 
-describe("describeAddFileError", () => {
-  it.each([
-    ["Too big", "Too big"],
-    [{ main: "File is too large", sub: "Max 1MB" }, "File is too large"],
-    [new Error("boom"), "boom"],
-    [{}, "File could not be added."],
-  ])("%j -> %s", (input, expected) => {
-    expect(describeAddFileError(input)).toBe(expected);
+describe("summarizeEntries", () => {
+  const file = (name) => new File(["x"], name);
+  const valid = (name) => ({ id: name, file: file(name), extensionState: {} });
+  const invalid = (name, subcode) => ({
+    id: name,
+    file: file(name),
+    extensionState: {
+      FileSizeValidator: {
+        status: { type: "error", code: "VALIDATION_INVALID", subcode },
+      },
+    },
+  });
+
+  it("returns files and no errors for valid entries", () => {
+    const entry = valid("a.txt");
+    const { files, errors } = summarizeEntries([entry], 1024);
+
+    expect(files).toEqual([{ filename: "a.txt", file: entry.file }]);
+    expect(errors).toEqual([]);
+  });
+
+  it("ignores system statuses", () => {
+    const entry = {
+      ...valid("a.txt"),
+      extensionState: {
+        FileSizeValidator: {
+          status: { type: "system", code: "VALIDATION_BUSY" },
+        },
+      },
+    };
+
+    expect(summarizeEntries([entry], 1024).errors).toEqual([]);
+  });
+
+  it("describes an oversized file and excludes it from files", () => {
+    const { files, errors } = summarizeEntries(
+      [valid("ok.txt"), invalid("big.bin", "VALIDATION_FILE_SIZE_OVERFLOW")],
+      5 * 1024 * 1024,
+    );
+
+    expect(files.map((f) => f.filename)).toEqual(["ok.txt"]);
+    expect(errors).toEqual([
+      "big.bin is too large. Maximum file size is 5.0 MB.",
+    ]);
+  });
+
+  it("falls back to a generic message for other errors", () => {
+    const { errors } = summarizeEntries([invalid("a.txt", "OTHER")], 1024);
+
+    expect(errors).toEqual(["a.txt could not be added."]);
+  });
+
+  it("skips entries without a file (directories)", () => {
+    expect(summarizeEntries([{ id: "d", entries: [] }], 1024)).toEqual({
+      files: [],
+      errors: [],
+    });
   });
 });
 

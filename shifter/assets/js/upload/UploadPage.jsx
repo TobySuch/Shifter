@@ -8,7 +8,6 @@ import { createFilePond } from "./pond.js";
 import UploadProgress from "./UploadProgress.jsx";
 import {
   DEFAULT_ZIP_NAME,
-  describeAddFileError,
   errorSource,
   expiryToIso,
   GENERIC_UPLOAD_ERROR,
@@ -60,51 +59,23 @@ export default function UploadPage({
   // FilePond is only the file picker: it validates sizes and lists the
   // selected files. Uploading is done by uploadStream below.
   useEffect(() => {
-    const pond = createPond({
-      name: fileFieldName,
-      // maxFileSize is in bytes; a 1024 base matches the server's limit
-      // and shows sizes the same way as the site settings.
-      maxFileSize,
-      fileSizeBase: 1024,
-      allowMultiple: true,
-      allowProcess: false,
-      allowRevert: false,
-      credits: false,
-      instantUpload: false,
-    });
+    const pond = createPond({ name: fileFieldName, maxFileSize });
     pondRef.current = pond;
     hostRef.current.appendChild(pond.element);
 
-    const syncFileCount = () => setFileCount(pond.getFiles().length);
-
-    pond.on("addfile", (error) => {
-      if (error) {
-        setHasValidationError(true);
-        setAlert({
-          kind: "error",
-          messages: [describeAddFileError(error)],
-          source: "file",
-        });
+    pond.onChange(({ files, errors }) => {
+      setFileCount(files.length);
+      setHasValidationError(errors.length > 0);
+      if (errors.length > 0) {
+        setAlert({ kind: "error", messages: errors, source: "file" });
       } else {
-        setHasValidationError(false);
         clearErrorFrom(null);
       }
-      syncFileCount();
     });
-
-    pond.on("removefile", () => {
-      if (pond.getFiles().length === 0) {
-        setHasValidationError(false);
-        clearErrorFrom(null);
-      }
-      syncFileCount();
-    });
-
-    pond.on("updatefiles", syncFileCount);
 
     return () => {
       pond.destroy();
-      pond.element?.remove();
+      pond.element.remove();
       pondRef.current = null;
     };
     // The island's props come from the server and never change.
@@ -114,7 +85,7 @@ export default function UploadPage({
   const handleUpload = async () => {
     const pond = pondRef.current;
     setUploading(true);
-    pond.setOptions({ disabled: true });
+    pond.setDisabled(true);
     setAlert({ kind: "info", messages: [STAY_ON_PAGE_MESSAGE], source: null });
 
     try {
@@ -141,7 +112,7 @@ export default function UploadPage({
       });
       setProgress(null);
       setUploading(false);
-      pond.setOptions({ disabled: false });
+      pond.setDisabled(false);
     }
   };
 

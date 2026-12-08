@@ -82,17 +82,14 @@ afterEach(() => {
 });
 
 describe("UploadPage", () => {
-  it("configures FilePond as a picker only", () => {
+  it("creates the picker with the field name and size limit", () => {
     const { factory, pond } = renderUploadPage();
 
     expect(factory).toHaveBeenCalledOnce();
-    const options = factory.mock.calls[0][0];
-    expect(options.name).toBe("file_content");
-    expect(options.maxFileSize).toBe(5 * 1024 * 1024);
-    expect(options.fileSizeBase).toBe(1024);
-    expect(options.allowMultiple).toBe(true);
-    expect(options.instantUpload).toBe(false);
-    expect(options.server).toBeUndefined();
+    expect(factory).toHaveBeenCalledWith({
+      name: "file_content",
+      maxFileSize: 5 * 1024 * 1024,
+    });
     expect(screen.getByTestId("filepond-host")).toContainElement(
       pond.element,
     );
@@ -130,7 +127,7 @@ describe("UploadPage", () => {
     expect(new TextDecoder().decode(await readAll(call.stream))).toBe("hello");
     expect(screen.getByRole("alert")).toHaveTextContent(STAY_ON_PAGE_MESSAGE);
     expect(uploadButton()).toBeDisabled();
-    expect(pond.setOptions).toHaveBeenCalledWith({ disabled: true });
+    expect(pond.setDisabled).toHaveBeenCalledWith(true);
   });
 
   it("streams multiple files as a zip with the chosen name", async () => {
@@ -153,9 +150,6 @@ describe("UploadPage", () => {
     expect(bytes.length).toBe(call.size);
     const zip = await JSZip.loadAsync(bytes);
     expect(Object.keys(zip.files).sort()).toEqual(["a.txt", "b.txt"]);
-    // The queued files themselves are left alone.
-    expect(pond.removeFiles).not.toHaveBeenCalled();
-    expect(pond.addFile).not.toHaveBeenCalled();
   });
 
   it("shows upload progress", async () => {
@@ -200,7 +194,7 @@ describe("UploadPage", () => {
     );
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     expect(uploadButton()).toBeEnabled();
-    expect(pond.setOptions).toHaveBeenLastCalledWith({ disabled: false });
+    expect(pond.setDisabled).toHaveBeenLastCalledWith(false);
 
     await user.click(uploadButton());
     expect(upload).toHaveBeenCalledTimes(2);
@@ -221,13 +215,13 @@ describe("UploadPage", () => {
     const { pond } = renderUploadPage();
 
     act(() =>
-      pond.simulateAdd(txt("big.bin"), {
-        main: "File is too large",
-        sub: "Maximum file size is 5MB",
-      }),
+      pond.simulateAdd(
+        txt("big.bin"),
+        "big.bin is too large. Maximum file size is 5.0 MB.",
+      ),
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("File is too large");
+    expect(screen.getByRole("alert")).toHaveTextContent("big.bin is too large");
     expect(uploadButton()).toBeDisabled();
 
     act(() => pond.simulateRemoveAll());
