@@ -35,7 +35,7 @@
   "dependencies": {
     "alpinejs": "^3.17.6",
     "client-zip": "^2.6.0",
-    "filepond": "^5.0.5",
+    "filepond": "^4.32.14",
     "filepond-plugin-file-validate-size": "^2.2.8",
     "flowbite": "^5.0.0",
     "qrcode": "^1.5.4",
