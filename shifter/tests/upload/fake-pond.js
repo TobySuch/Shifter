@@ -1,41 +1,34 @@
 import { vi } from "vitest";
 
-// Minimal stand-in for a FilePond instance, enough to drive UploadPage.
+// Minimal stand-in for the pond wrapper in assets/js/upload/pond.js, enough
+// to drive UploadPage.
 export function createFakePond() {
-  const handlers = {};
+  const listeners = [];
   const pond = {
     options: null,
     element: document.createElement("div"),
     files: [],
+    errors: [],
     getFiles: () => pond.files,
-    on: (event, handler) => {
-      (handlers[event] ||= []).push(handler);
-    },
-    emit: (event, ...args) => handlers[event]?.forEach((h) => h(...args)),
-    removeFiles: vi.fn(async () => {
-      pond.files = [];
-      pond.emit("removefile");
-      pond.emit("updatefiles");
-    }),
-    addFile: vi.fn(async (file) => {
-      pond.files.push({ filename: file.name, file });
-      pond.emit("addfile", null);
-      pond.emit("updatefiles");
-    }),
-    setOptions: vi.fn(),
+    onChange: (listener) => listeners.push(listener),
+    setDisabled: vi.fn(),
     destroy: vi.fn(),
-    // Test helpers
+    emit() {
+      listeners.forEach((l) => l({ files: pond.files, errors: pond.errors }));
+    },
+    // Test helpers: add a file, or an entry that failed validation.
     simulateAdd(file, error = null) {
-      if (!error) {
+      if (error) {
+        pond.errors.push(error);
+      } else {
         pond.files.push({ filename: file.name, file });
       }
-      pond.emit("addfile", error);
-      pond.emit("updatefiles");
+      pond.emit();
     },
     simulateRemoveAll() {
       pond.files = [];
-      pond.emit("removefile");
-      pond.emit("updatefiles");
+      pond.errors = [];
+      pond.emit();
     },
   };
   const factory = vi.fn((options) => {

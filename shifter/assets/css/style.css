@@ -30,22 +30,18 @@
   @apply rounded-xs text-center font-semibold bg-primary text-white p-4 mb-4;
 }
 
-[data-filepond-item-state*="error"] .filepond--item-panel,
-[data-filepond-item-state*="invalid"] .filepond--item-panel {
-  @apply bg-red-500;
-}
-
-.filepond--panel-root {
-  /* Should match input-primary */
-  @apply rounded-lg p-2 border-2 bg-sky-100 border-sky-200 focus:outline-hidden focus:border-primary focus:ring-0 focus:rounded-lg;
-}
-
-.filepond--root {
-  @apply h-56;
-}
-
-.filepond--item-panel {
-  @apply bg-primary;
+/* FilePond 5 is themed through CSS variables on the element. The frame
+   matches input-primary (sky panel, 2px border, rounded-lg). */
+file-pond {
+  display: block;
+  min-height: 14rem;
+  /* Tailwind's preflight resets the host's own :host padding to 0. */
+  padding: var(--default-padding);
+  --default-padding: 0.75rem;
+  --default-border-radius: 0.5rem;
+  --default-border: 2px solid var(--color-sky-200);
+  --background-color: var(--color-sky-100);
+  --default-accent-color: var(--color-primary);
 }
 
 h1.title {
