@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/TobySuch/Shifter/compare/v0.9.0...v0.10.0) (2026-12-08)
+
+
+### Features
+
+* upgrade FilePond to v5 and drop file-validate-size plugin ([#857](https://github.com/TobySuch/Shifter/issues/857)) ([46359df](https://github.com/TobySuch/Shifter/commit/46359df7f538057c225958300bfb33ed20ae0e8c))
+
+
+### Bug Fixes
+
+* escape filename and URL in clipboard Alpine expression ([#855](https://github.com/TobySuch/Shifter/issues/855)) ([478c592](https://github.com/TobySuch/Shifter/commit/478c592a3f6a10a7c67f01851128cb902154ca6b))
+
 ## [0.9.0](https://github.com/TobySuch/Shifter/compare/v0.8.0...v0.9.0) (2026-11-10)
 
 
