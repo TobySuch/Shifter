@@ -47,3 +47,9 @@ class User(AbstractUser):
     REQUIRED_FIELDS: ClassVar[list[str]] = []
 
     objects = UserManager()
+
+
+class SetupCode(models.Model):
+    """The code needed to complete first-time setup. Holds at most one row."""
+
+    code = models.CharField(max_length=32)

@@ -54,6 +54,9 @@ else
     python manage.py collectstatic --no-input --clear > /dev/null
 fi
 
+# Print the code needed to complete first-time setup, if it isn't done yet.
+python manage.py setupcode
+
 # Run the background task worker (e.g. file hashing) in this container.
 # Set RUN_TASK_WORKER=0 to run `python manage.py db_worker` elsewhere, such
 # as a separate container using the same image.

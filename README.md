@@ -59,6 +59,11 @@ docker compose up
 ```
 
 5. Access the site on the configured port. You will be asked to setup an admin user when you first visit the site.
+6. To create the admin user you need the setup code, which is printed in the container logs while no users exist:
+
+   ```
+   docker compose logs shifter
+   ```
 
 ### Serving downloads from a reverse proxy
 

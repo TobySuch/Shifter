@@ -1,3 +1,4 @@
+import logging
 import secrets
 import string
 from typing import ClassVar
@@ -6,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -25,6 +27,9 @@ from .forms import (
     UserSearchForm,
 )
 from .middleware import is_first_time_setup_required
+from .setup_code import create_first_admin, get_or_create_setup_code
+
+logger = logging.getLogger(__name__)
 
 
 @require_POST
@@ -93,15 +98,22 @@ class FirstTimeSetupView(UserPassesTestMixin, FormView):
     def test_func(self):
         return is_first_time_setup_required()
 
+    def get_context_data(self, **kwargs):
+        # Makes sure there is a code in the logs to enter, e.g. if every user
+        # was deleted while the server was running.
+        code, created = get_or_create_setup_code()
+        if created:
+            logger.warning("First-time setup code: %s", code)
+        return super().get_context_data(**kwargs)
+
     def form_valid(self, form):
-        User = get_user_model()
-        email = form.cleaned_data["email"]
-        password = form.cleaned_data["password"]
-        user = User.objects.create_user(email, password)
-        user.change_password_on_login = False
-        user.is_staff = True
-        user.is_superuser = True
-        user.save()
+        user = create_first_admin(
+            form.cleaned_data["setup_code"],
+            form.cleaned_data["email"],
+            form.cleaned_data["password"],
+        )
+        if user is None:
+            raise PermissionDenied(self.permission_denied_message)
         messages.add_message(
             self.request,
             messages.INFO,

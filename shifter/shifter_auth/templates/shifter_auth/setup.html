@@ -17,6 +17,13 @@
             {% if form.non_field_errors %}<div class="error-box">{{ form.non_field_errors }}</div>{% endif %}
 
             <div class="flex">
+                <p class="text-gray-800">{{ form.setup_code.label }}:</p>
+                {% if form.setup_code.errors %}<div class="ml-2 error-box grow">{{ form.setup_code.errors }}</div>{% endif %}
+            </div>
+            <input name="{{ form.setup_code.html_name }}" class="w-full input-primary" placeholder="ABC-234" autocomplete="off" required>
+            <p class="text-sm text-gray-600">Find the code in the server logs, e.g. with <code>docker compose logs shifter</code>.</p>
+
+            <div class="flex">
                 <p class="text-gray-800">{{ form.email.label }}:</p>
                 {% if form.email.errors %}<div class="ml-2 error-box grow">{{ form.email.errors }}</div>{% endif %}
             </div>
