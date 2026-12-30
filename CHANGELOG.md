@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/TobySuch/Shifter/compare/v0.10.0...v0.10.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* require a setup code and make first-time setup atomic ([#872](https://github.com/TobySuch/Shifter/issues/872)) ([4832db7](https://github.com/TobySuch/Shifter/commit/4832db70a831070d685748444d3bff18491a34da))
+
 ## [0.10.0](https://github.com/TobySuch/Shifter/compare/v0.9.0...v0.10.0) (2026-12-08)
 
 
