@@ -3,6 +3,8 @@ from typing import ClassVar
 from django import forms
 from django.contrib.auth import get_user_model
 
+from .setup_code import is_valid_setup_code, normalise_setup_code
+
 
 class ChangePasswordForm(forms.Form):
     new_password = forms.CharField(
@@ -31,6 +33,7 @@ class ChangePasswordForm(forms.Form):
 class NewUserForm(forms.Form):
     """Form for first-time setup with password fields."""
 
+    setup_code = forms.CharField(label="Setup Code")
     email = forms.EmailField(label="Email")
     password = forms.CharField(widget=forms.PasswordInput, label="Password")
     confirm_password = forms.CharField(
@@ -47,6 +50,16 @@ class NewUserForm(forms.Form):
             raise forms.ValidationError("Passwords do not match!")
 
         return cleaned_data
+
+    def clean_setup_code(self):
+        code = normalise_setup_code(self.cleaned_data["setup_code"])
+
+        if not is_valid_setup_code(code):
+            raise forms.ValidationError(
+                "Incorrect setup code. Check the server logs."
+            )
+
+        return code
 
     def clean_email(self):
         email = self.cleaned_data["email"]

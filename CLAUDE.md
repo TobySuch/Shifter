@@ -87,7 +87,10 @@ All the source code is contained within the `shifter/` directory. The project is
 1. **shifter_auth** - Custom email-based authentication
 
    - User model uses email instead of username (settings.AUTH_USER_MODEL = "shifter_auth.User")
-   - First-time setup flow creates initial admin user
+   - First-time setup flow creates initial admin user. It requires a setup
+     code (`SetupCode` model), printed in the logs by `manage.py setupcode`
+     on startup; `setup_code.create_first_admin` consumes the code in the same
+     transaction that creates the user, so only one request can succeed
    - Middleware enforces setup completion and password changes
    - Staff users can create additional user accounts
 

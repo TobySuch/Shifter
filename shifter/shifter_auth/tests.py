@@ -1,5 +1,9 @@
+from io import StringIO
+from unittest import mock
+
 from django.contrib.auth import get_user, get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -8,6 +12,7 @@ from shifter_auth.middleware import (
     ensure_first_time_setup_completed,
     is_first_time_setup_required,
 )
+from shifter_auth.models import SetupCode
 from shifter_files.models import FileUpload
 
 TEST_USER_EMAIL = "iama@test.com"
@@ -326,6 +331,129 @@ class FirstTimeSetupTest(TestCase):
         )
         response = middleware(request)
         self.assertIsNone(response)
+
+
+class FirstTimeSetupViewTest(TestCase):
+    def setUp(self):
+        self.url = reverse("shifter_auth:first-time-setup")
+
+    def get_code(self):
+        self.client.get(self.url)
+        return SetupCode.objects.get().code
+
+    def submit(self, code, email=TEST_USER_EMAIL):
+        return self.client.post(
+            self.url,
+            {
+                "setup_code": code,
+                "email": email,
+                "password": TEST_USER_PASSWORD,
+                "confirm_password": TEST_USER_PASSWORD,
+            },
+        )
+
+    def test_correct_code_creates_superuser_and_logs_in(self):
+        response = self.submit(self.get_code())
+
+        self.assertEqual(response.status_code, 302)
+        user = get_user_model().objects.get()
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertFalse(user.change_password_on_login)
+        self.assertEqual(get_user(self.client), user)
+        self.assertFalse(SetupCode.objects.exists())
+
+    def test_surrounding_whitespace_in_code_is_ignored(self):
+        response = self.submit(f"  {self.get_code()}\n")
+        self.assertEqual(response.status_code, 302)
+
+    def test_code_format(self):
+        """Three characters, a hyphen, three more, none easily confused."""
+        self.assertRegex(
+            self.get_code(), r"^[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3}$"
+        )
+
+    def test_code_can_be_typed_in_lowercase(self):
+        response = self.submit(self.get_code().lower())
+        self.assertEqual(response.status_code, 302)
+
+    def test_code_can_be_typed_without_the_hyphen(self):
+        response = self.submit(self.get_code().replace("-", ""))
+        self.assertEqual(response.status_code, 302)
+
+    def test_wrong_code_is_rejected(self):
+        self.get_code()
+        response = self.submit("000-000")
+
+        self.assertContains(response, "Incorrect setup code")
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_missing_code_is_rejected(self):
+        self.get_code()
+        response = self.submit("")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_code_is_logged_when_created_and_not_shown_on_page(self):
+        with self.assertLogs("shifter_auth.views", "WARNING") as logs:
+            response = self.client.get(self.url)
+
+        code = SetupCode.objects.get().code
+        self.assertIn(code, logs.output[0])
+        self.assertNotContains(response, code)
+
+    def test_code_is_stable_between_requests(self):
+        self.assertEqual(self.get_code(), self.get_code())
+
+    def test_second_submission_cannot_pass_a_stale_check(self):
+        """A request that passed the permission check before another one
+        created the admin must not create a second superuser."""
+        code = self.get_code()
+        self.submit(code)
+
+        with mock.patch(
+            "shifter_auth.views.is_first_time_setup_required",
+            return_value=True,
+        ):
+            self.submit(code, email=TEST_ADDITIONAL_USER_EMAIL)
+
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_user_created_elsewhere_during_submission(self):
+        """e.g. createsuperuser finishing after the permission check."""
+        code = self.get_code()
+        get_user_model().objects.create_user(TEST_USER_EMAIL, "password")
+
+        with mock.patch(
+            "shifter_auth.views.is_first_time_setup_required",
+            return_value=True,
+        ):
+            response = self.submit(code, email=TEST_ADDITIONAL_USER_EMAIL)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+
+class SetupCodeCommandTest(TestCase):
+    def run_command(self):
+        out = StringIO()
+        call_command("setupcode", stdout=out)
+        return out.getvalue()
+
+    def test_prints_the_same_code_until_setup_is_done(self):
+        first = self.run_command()
+        code = SetupCode.objects.get().code
+
+        self.assertIn(code, first)
+        self.assertIn(code, self.run_command())
+
+    def test_prints_nothing_and_clears_code_once_users_exist(self):
+        self.run_command()
+        get_user_model().objects.create_user(TEST_USER_EMAIL, "password")
+
+        self.assertEqual(self.run_command(), "")
+        self.assertFalse(SetupCode.objects.exists())
 
 
 class UserListViewTest(TestCase):
