@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/TobySuch/Shifter/compare/v0.10.1...v0.10.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* delete the files of deleted users ([#875](https://github.com/TobySuch/Shifter/issues/875)) ([02aed68](https://github.com/TobySuch/Shifter/commit/02aed68b0a2e91d22cca69f9bc6e01fa0caeeaa2))
+
 ## [0.10.1](https://github.com/TobySuch/Shifter/compare/v0.10.0...v0.10.1) (2026-12-30)
 
 
