@@ -17,8 +17,6 @@ from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 from django.views.generic.edit import FormView, UpdateView
 
-from shifter_files.models import FileUpload
-
 from .forms import (
     ChangePasswordForm,
     CreateUserForm,
@@ -222,12 +220,9 @@ class UserDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
             )
             return redirect("shifter_auth:user-detail", pk=pk)
 
-        # Set all user's files to expired before deleting the user
-        FileUpload.objects.filter(owner=user_to_delete).update(
-            expiry_datetime=timezone.now()
-        )
-
         email = user_to_delete.email
+        # The user's files are expired by a pre_delete signal in
+        # shifter_files.
         user_to_delete.delete()
 
         messages.add_message(
